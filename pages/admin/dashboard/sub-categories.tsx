@@ -3,8 +3,6 @@ import Layout from "@/components/admin/layout/Layout";
 import CreateSubCategory from "@/components/admin/subcategory/CreateSubCategory";
 
 import db from "../../../utils/db";
-import Category from "../../../models/Category";
-import SubCategory from "../../../models/SubCategory";
 
 
 const Categories = ({ categories, subCategories }: any) => {
@@ -26,9 +24,12 @@ export default Categories;
 
 
 export async function getServerSideProps(context: any) {
-    db.connectDb();
-    const categories = await Category.find({}).sort({updatedAt: -1}).lean();
-    const subCategories = await SubCategory.find({}).sort({updatedAt: -1}).lean();
+    const categories = await db.prisma.category.findMany({
+        orderBy: { updatedAt: "desc" },
+    });
+    const subCategories = await db.prisma.subCategory.findMany({
+        orderBy: { updatedAt: "desc" },
+    });
     
     return {
         props: {

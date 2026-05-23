@@ -44,7 +44,15 @@ const MultipleSelectAdmin = ({ data, label, handleChange, ...rest }: any) => {
     //     );
     // };
     
-    const result = data.length ? data.reduce((obj: any , cur: any) => ({ ...obj, [cur._id]: cur.name}), {}) : {};
+    const result = data.length
+        ? data.reduce(
+              (obj: any, cur: any) => ({
+                  ...obj,
+                  [cur._id ?? cur.id ?? cur.name]: cur.name,
+              }),
+              {}
+          )
+        : {};
     
     return (
         <div className="mt-2">
@@ -75,8 +83,8 @@ const MultipleSelectAdmin = ({ data, label, handleChange, ...rest }: any) => {
                 >
                     {data.map((sub: any) => (
                         <MenuItem
-                            key={sub._id}
-                            value={sub._id || sub.name}
+                            key={sub._id ?? sub.id ?? sub.name}
+                            value={sub._id ?? sub.id ?? sub.name}
                             style={getStyles(sub.name, field.value, theme)}
                             
                         >

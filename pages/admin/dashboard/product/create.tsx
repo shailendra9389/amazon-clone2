@@ -1,8 +1,6 @@
 import Layout from "@/components/admin/layout/Layout";
 import CreateProduct from "@/components/admin/product/CreateProduct";
 import db from "../../../../utils/db";
-import Product from "../../../../models/Product";
-import Category from "../../../../models/Category";
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -110,10 +108,13 @@ const Create = ({ parents, categories }: any) => {
 export default Create;
 
 export async function getServerSideProps(ctx: any) {
-    db.connectDb();
-    const results = await Product.find().select("name subProducts").lean();
-    const categories = await Category.find().lean();
-    db.disconnectDb();
+    const results = await db.prisma.product.findMany({
+        select: { id: true, name: true, subProducts: true },
+        orderBy: { updatedAt: "desc" },
+    });
+    const categories = await db.prisma.category.findMany({
+        orderBy: { updatedAt: "desc" },
+    });
 
     return {
         props: {

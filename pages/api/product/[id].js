@@ -1,42 +1,53 @@
 import nc from "next-connect";
 import db from "../../../utils/db";
-import Product from "../../../models/Product";
 
 const handler = nc();
 
 handler.get(async (req, res) => {
     try {
-        const id = req.query.id ;
-        const style = req.query.style || 0;
-        const size = req.query.size || 0;
+        const id = req.query.id;
+        const styleIndex = Number(req.query.style || 0);
+        const sizeIndex = Number(req.query.size || 0);
 
-        db.connectDb();
-        const product = await Product.findById(id).lean();
-        let discount = product.subProducts[style].discount;
-        let priceBefore = product.subProducts[style].sizes[size].price;
-        let price = discount ? priceBefore - priceBefore / discount : priceBefore;
-        db.disconnectDb();
+        const product = await db.prisma.product.findUnique({
+            where: { id },
+        });
+
+        if (!product) {
+            return res.status(404).json({ message: "Product not found." });
+        }
+
+        const subProducts = Array.isArray(product.subProducts)
+            ? product.subProducts
+            : [];
+        const subProduct = subProducts[styleIndex] || subProducts[0];
+        const sizes = subProduct?.sizes || [];
+        const selectedSize = sizes[sizeIndex] || sizes[0];
+        const discount = Number(subProduct?.discount || 0);
+        const priceBefore = Number(selectedSize?.price || 0);
+        const price =
+            discount > 0 ? priceBefore - (priceBefore * discount) / 100 : priceBefore;
 
         return res.json({
-            _id: product._id,
-            style: Number(style),
+            _id: product.id,
+            style: styleIndex,
             name: product.name,
             description: product.description,
             slug: product.slug,
-            sku: product.subProducts[style].sku,
+            sku: subProduct?.sku,
             brand: product.brand,
             shipping: product.shipping,
-            images: product.subProducts[style].images,
-            color: product.subProducts[style].color,
-            size: product.subProducts[style].sizes[size].size,
+            images: subProduct?.images || [],
+            color: subProduct?.color,
+            size: selectedSize?.size,
             price,
             priceBefore,
-            quantity: product.subProducts[style].sizes[size].qty,
-            category: product.category,
+            quantity: selectedSize?.qty,
+            category: product.categoryId,
             subCategories: product.subCategories,
             questions: product.questions,
             details: product.details,
-            discount: discount,
+            discount,
         });
     } catch (error) {
         res.status(500).json({ message: error.message });

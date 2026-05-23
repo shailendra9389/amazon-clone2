@@ -15,7 +15,7 @@ const Payment = ({ order, setLoading, setOrder }: any) => {
                     id: order._id,
                 });
                 setOrder(data);
-                dispatch(emptyCart(data));
+                dispatch(emptyCart());
                 setLoading(false);
             }, 500);
 

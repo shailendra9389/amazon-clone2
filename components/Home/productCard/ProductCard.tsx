@@ -4,21 +4,21 @@ import ProductSwiper from "./ProductSwiper";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { useAppDispatch } from "@/redux/hooks";
 import { addToCart } from "@/redux/slices/CartSlice";
-import { useRouter } from "next/router";
 import { showDialog } from "@/redux/slices/DialogSlice";
 
 const ProductCard = ({ product }: any) => {
     const dispatch = useAppDispatch();
-    const router = useRouter();
     const [active, setActive] = useState(0);
-    const [images, setImages] = useState(product.subProducts[active]?.images);
-    const [prices, setPrices] = useState(
-        product.subProducts[active]?.sizes
+    const [images, setImages] = useState<any[]>(
+        product?.subProducts?.[active]?.images ?? []
+    );
+    const [prices, setPrices] = useState<any[]>(
+        (product?.subProducts?.[active]?.sizes ?? [])
             .map((s: any) => s.price)
             .sort((a: any, b: any) => a - b)
     );
-    const [styles, setStyles] = useState(
-        product.subProducts.map((p: any) => p.color)
+    const [styles, setStyles] = useState<any[]>(
+        (product?.subProducts ?? []).map((p: any) => p.color)
     );
     const [loading, setLoading] = useState(false);
 
@@ -106,11 +106,28 @@ const ProductCard = ({ product }: any) => {
                     e.stopPropagation();
                     setLoading(true);
                     
-                    const selectedSubProduct = product.subProducts[active];
-                    const firstSize = selectedSubProduct.sizes[0];
+                    const selectedSubProduct = product?.subProducts?.[active];
+                    const firstSize = selectedSubProduct?.sizes?.[0];
+                    const productId = product?._id ?? product?.id;
+
+                    if (!selectedSubProduct || !firstSize || !productId) {
+                        dispatch(
+                            showDialog({
+                                header: "Cannot add to cart",
+                                msgs: [
+                                    {
+                                        msg: "This product variant is unavailable right now.",
+                                        type: "error",
+                                    },
+                                ],
+                            })
+                        );
+                        setLoading(false);
+                        return;
+                    }
                     
-                    const cartProduct = {
-                        _id: product._id,
+                    const cartProduct: any = {
+                        _id: productId,
                         name: product.name,
                         slug: product.slug,
                         brand: product.brand,
@@ -125,7 +142,7 @@ const ProductCard = ({ product }: any) => {
                         color: { color: selectedSubProduct.color.color, image: selectedSubProduct.color.image || "" },
                         discount: selectedSubProduct.discount,
                         shipping: product.shipping || 0,
-                        _uid: `${product._id}_${active}_0`
+                        _uid: `${productId}_${active}_0`
                     };
                     
                     dispatch(addToCart(cartProduct));

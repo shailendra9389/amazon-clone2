@@ -48,9 +48,16 @@ const Infos = ({ product, setActiveImg }: any) => {
         const sizeIndex = Number(router.query.size);
         const selectedSize = product.sizes[sizeIndex];
         const selectedSubProduct = product.subProducts[product.style || 0];
-        
-        const cartProduct = {
-            _id: product._id,
+        const productId = product?._id ?? product?.id;
+
+        if (!selectedSize || !selectedSubProduct || !productId) {
+            setError("This product variant is unavailable right now.");
+            setLoading(false);
+            return;
+        }
+
+        const cartProduct: any = {
+            _id: productId,
             name: product.name,
             slug: product.slug,
             brand: product.brand,
@@ -65,7 +72,7 @@ const Infos = ({ product, setActiveImg }: any) => {
             color: { color: selectedSubProduct.color.color, image: selectedSubProduct.color.image || "" },
             discount: selectedSubProduct.discount,
             shipping: product.shipping || 0,
-            _uid: `${product._id}_${product.style || 0}_${sizeIndex}`
+            _uid: `${productId}_${product.style || 0}_${sizeIndex}`
         };
 
         let exist = cart.find((p: any) => p._uid === cartProduct._uid);
@@ -216,8 +223,7 @@ const Infos = ({ product, setActiveImg }: any) => {
                     Select a Color:
                 </h4>
                 <div className="mt-2 flex gap-3">
-                    {product.colors &&
-                        product.colors.map((color: any, i: any) => (
+                    {(product.subProducts || []).map((sub: any, i: any) => (
                             <span
                                 key={i}
                                 className={`rounded-full w-11 h-11 hover:outline outline-1 hover:outline-offset-[3px] hover:outline-slate-400  transition-all transition ${
@@ -239,8 +245,11 @@ const Infos = ({ product, setActiveImg }: any) => {
                                         className="rounded-full object-cover h-11"
                                         width={44}
                                         height={44}
-                                        src={color?.image || "https://picsum.photos/44/44?random=99"}
-                                        alt={color?.color || "color"}
+                                        src={
+                                            sub?.color?.image ||
+                                            "https://picsum.photos/44/44?random=99"
+                                        }
+                                        alt={sub?.color?.color || "color"}
                                     />
                                 </Link>
                             </span>

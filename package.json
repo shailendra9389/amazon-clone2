@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "clean": "node -e \"const fs=require('fs'); fs.rmSync('.next',{recursive:true,force:true}); fs.rmSync('node_modules/.cache',{recursive:true,force:true});\"",
+    "predev": "npm run clean",
     "dev:clean": "npm run clean && next dev",
     "dev": "next dev",
+    "prebuild": "npm run clean",
     "build": "next build",
     "start": "NODE_ENV=production node server.js",
     "db:seed": "node prisma/seed.js"

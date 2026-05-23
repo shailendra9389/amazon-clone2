@@ -26,7 +26,10 @@ const SelectInputAdmin = ({
                     no selected
                 </MenuItem>
                 {data.map((option: any) => (
-                    <MenuItem key={option._id} value={option._id || option.name}>
+                    <MenuItem
+                        key={option._id ?? option.id ?? option.name}
+                        value={option._id ?? option.id ?? option.name}
+                    >
                         {option.name}
                     </MenuItem>
                 ))}

@@ -1,58 +1,62 @@
 import nc from "next-connect";
 import db from "../../../../utils/db";
-import Product from "../../../../models/Product";
 import slugify from "slugify";
 
 const handler = nc();
 
 handler.post( async (req, res) => {
     try {
-        db.connectDb();
         if(req.body.parent) {
-            const parent = await Product.findById(req.body.parent);
+            const parent = await db.prisma.product.findUnique({
+                where: { id: req.body.parent },
+                select: { id: true, subProducts: true },
+            });
             if(!parent) {
-                return res.status(400).json({
-                    message: "Parent Product not found!",
-                })
-            } else {
-                const newParent = await parent.updateOne({
-                    $push: {
-                        subProducts: {
+                return res.status(400).json({ message: "Parent Product not found!" });
+            }
+
+            const newSubProduct = {
+                sku: req.body.sku,
+                color: req.body.color,
+                images: req.body.images,
+                sizes: req.body.sizes,
+                discount: req.body.discount,
+            };
+
+            await db.prisma.product.update({
+                where: { id: parent.id },
+                data: {
+                    subProducts: { push: newSubProduct },
+                },
+            });
+
+            res.status(200).json({ message: "Product created successfully."});
+        } else {
+            req.body.slug = slugify(req.body.name);
+            await db.prisma.product.create({
+                data: {
+                    name: req.body.name,
+                    description: req.body.description,
+                    brand: req.body.brand,
+                    details: req.body.details,
+                    questions: req.body.questions,
+                    slug: req.body.slug,
+                    categoryId: req.body.category,
+                    subCategories: req.body.subCategories,
+                    shipping: Number(req.body.shippingFee || 0),
+                    subProducts: [
+                        {
                             sku: req.body.sku,
                             color: req.body.color,
                             images: req.body.images,
                             sizes: req.body.sizes,
                             discount: req.body.discount,
-                        }
-                    }
-                },{new: true})
-                res.status(200).json({ message: "Product created successfully."});
-            }
-        } else {
-            req.body.slug = slugify(req.body.name);
-            const newProduct = new Product({
-                name: req.body.name,
-                description: req.body.description,
-                brand: req.body.brand,
-                details: req.body.details,
-                questions: req.body.questions,
-                slug: req.body.slug,
-                category: req.body.category,
-                subCategories: req.body.subCategories,
-                subProducts: [
-                    {
-                        sku: req.body.sku,
-                        color: req.body.color,
-                        images: req.body.images,
-                        sizes: req.body.sizes,
-                        discount: req.body.discount,
-                    }
-                ],
+                        },
+                    ],
+                },
             });
-            await newProduct.save();
             res.status(200).json({ message: "Product created successfully."});
         }
-        db.disconnectDb();
     } catch (error) {
         res.status(500).json({ message: error.message })
     }
