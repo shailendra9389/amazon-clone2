@@ -9,6 +9,9 @@ This project is a shopping website that looks like Amazon website
 id:admin@gmail.com
 password:admin@123
 
+#live link
+https://amazon-clone2-phi.vercel.app/
+
 
 ## ✅ What You Can Do
 
