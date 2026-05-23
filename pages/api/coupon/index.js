@@ -1,33 +1,32 @@
 import nc from "next-connect";
 import db from "../../../utils/db";
-import User from "../../../models/User";
-import auth from "../../../middleware/auth";
-import Coupon from "../../../models/Coupon";
 
 const handler = nc();
 
 handler.post(async (req, res) => {
     try {
-        db.connectDb;
+        if (!db.prisma) {
+            return res.status(500).json({ message: "Database not configured." });
+        }
         const { coupon, startDate, endDate, discount } = req.body;
-        const test = await Coupon.findOne({ coupon });
+        const test = await db.prisma.coupon.findUnique({ where: { coupon } });
         if (test) {
             return res.status(400).json({
                 message:
                     "this Coupon nam already exists, try with a different name.",
             });
         }
-        await new Coupon({
+        await db.prisma.coupon.create({
+            data: {
             coupon,
             startDate,
             endDate,
-            discount,
-        }).save();
-
-        db.disconnectDb();
+            discount: Number(discount),
+            },
+        });
         return res.json({
             message: "Coupont created successfully",
-            coupons: await Coupon.find({})
+            coupons: await db.prisma.coupon.findMany({ orderBy: { updatedAt: "desc" } }),
         });
     } catch (error) {
         res.status(500).json({ message: error.message });

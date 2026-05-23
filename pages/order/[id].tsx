@@ -4,9 +4,9 @@ import OrderInfo from "@/components/order/OrderInfo";
 import Product from "@/components/order/Product";
 import Total from "@/components/order/Total";
 import UserInfo from "@/components/order/UserInfo";
-import Order from "../../models/Order";
 import { useEffect, useState } from "react";
 import DotLoaderSpinner from "@/components/loaders/dotLoader/DotLoaderSpinner";
+import db from "@/utils/db";
 
 const OrderPage = ({ order: orderData }: any) => {
     const [order ,setOrder] = useState(orderData);
@@ -44,11 +44,28 @@ export default OrderPage;
 export async function getServerSideProps(context: any) {
     const { query } = context;
     const id = query.id;
-    const order = await Order.findById(id).populate("user").lean();
+    let order = null;
+    if (db.prisma) {
+        order = await db.prisma.order.findUnique({
+            where: { id },
+            include: { user: true },
+        });
+    }
+
+    if (!order) {
+        return {
+            notFound: true,
+        };
+    }
+
+    const normalizedOrder: any = {
+        ...order,
+        _id: order.id,
+    };
 
     return {
         props: {
-            order: JSON.parse(JSON.stringify(order)),
+            order: JSON.parse(JSON.stringify(normalizedOrder)),
         },
     };
 }

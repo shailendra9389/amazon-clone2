@@ -1,73 +1,59 @@
 import nc from "next-connect";
 import db from "../../../../utils/db";
-import Product from "../../../../models/Product";
 import auth from "../../../../middleware/auth";
 
 const handler = nc().use(auth);
 
 handler.put(async (req, res) => {
     try {
-        await db.connectDb();
-        const product = await Product.findById(req.query.id);
+        if (!db.prisma) {
+            return res.status(500).json({ message: "Database not configured." });
+        }
+        const product = await db.prisma.product.findUnique({
+            where: { id: req.query.id },
+        });
         
         if (product) {
-            const exist = product.reviews.find(
-                (x) => x.reviewBy.toString() == req.user
-            );
-            if (exist) {
-                await Product.updateOne(
-                    {
-                        _id: req.query.id,
-                        "reviews._id": exist._id,
-                    },
-                    {
-                        $set: {
-                            "reviews.$.review": req.body.review,
-                            "reviews.$.rating": req.body.rating,
-                            "reviews.$.size": req.body.size,
-                            "reviews.$.fit": req.body.fit,
-                            "reviews.$.images": req.body.images,
-                            "reviews.$.style": req.body.style,
-                        },
-                    },
-                    {
-                        new: true,
-                    }
-                );
+            const reviews = Array.isArray(product.reviews) ? product.reviews : [];
+            const rating = Number(req.body.rating || 0);
+            const nextReview = {
+                reviewBy: req.user,
+                review: req.body.review,
+                rating,
+                size: req.body.size,
+                fit: req.body.fit,
+                images: req.body.images,
+                style: req.body.style,
+                updatedAt: new Date().toISOString(),
+            };
 
-                const updatedProduct = await Product.findById(req.query.id);
-                updatedProduct.numberReviews = updatedProduct.reviews.length;
-                updatedProduct.rating =
-                    updatedProduct.reviews.reduce((a, r) => r.rating + a, 0) /
-                    updatedProduct.reviews.length;
-
-                await updatedProduct.save();
-                await updatedProduct.populate("reviews.reviewBy");
-                await db.disconnectDb();
-                return res
-                    .status(200)
-                    .json({ reviews: updatedProduct.reviews.reverse() });
+            const index = reviews.findIndex((x) => x?.reviewBy == req.user);
+            if (index >= 0) {
+                reviews[index] = { ...reviews[index], ...nextReview };
             } else {
-                const review = {
-                    reviewBy: req.user,
-                    review: req.body.review,
-                    rating: req.body.rating,
-                    size: req.body.size,
-                    fit: req.body.fit,
-                    images: req.body.images,
-                    style: req.body.style,
-                };
-                
-                product.reviews.push(review);
-                product.numberReviews = product.reviews.length;
-                product.rating = product.reviews.reduce((a, r) => r.rating + a, 0) / product.reviews.length;
-                await product.save();
-                await product.populate("reviews.reviewBy");
-                await db.disconnectDb();
-                
-                return res.status(200).json({ reviews: product.reviews.reverse() })
+                reviews.push({ ...nextReview, createdAt: new Date().toISOString() });
             }
+
+            const numberReviews = reviews.length;
+            const avgRating =
+                numberReviews > 0
+                    ? reviews.reduce((sum, r) => sum + Number(r?.rating || 0), 0) /
+                      numberReviews
+                    : 0;
+
+            const updatedProduct = await db.prisma.product.update({
+                where: { id: req.query.id },
+                data: {
+                    reviews,
+                    numberReviews,
+                    rating: avgRating,
+                },
+                select: { reviews: true },
+            });
+
+            return res.status(200).json({ reviews: (updatedProduct.reviews || []).slice().reverse() });
         }
+        return res.status(404).json({ message: "Product not found." });
     } catch (error) {
         return res.status(500).json({ message: error.message })
     }

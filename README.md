@@ -3,6 +3,13 @@
 
 This project is a shopping website that looks like Amazon website
 
+
+##login seed credentials
+
+id:admin@gmail.com
+password:admin@123
+
+
 ## ✅ What You Can Do
 
 - Browse products with categories, filters, and search
@@ -62,14 +69,12 @@ npm run dev:clean
 
 ## 🔐 Environment Variables
 
-
-
-
-- `NEXTAUTH_URL`
+- `DATABASE_URL`
 - `NEXTAUTH_SECRET`
 - `JWT_SECRET`
 - OAuth (Google/Github) if you want social login
 - `RESEND_API_KEY` + `RESEND_FROM_EMAIL` if you want order confirmation emails
+
 
 ## 📦 Scripts
 
@@ -85,7 +90,6 @@ npm run dev:clean  # clean Next cache and start dev
 - `pages/` Next.js routes (UI + API routes)
 - `components/` UI components
 - `redux/` Redux Toolkit store + slices
-- `models/` Mongoose models (MongoDB)
 - `prisma/` Prisma schema + migrations (PostgreSQL)
 - `public/` static assets
 
