@@ -20,8 +20,8 @@ const OrderPage = ({ order: orderData }: any) => {
             )
         }
             <Header title="Full Amazon Clone React" />
-            <main className="max-w-screen-2xl mx-auto bg-gray-100 grid grid-cols-3 md:px-10 pt-5 pb-8 gap-8">
-                <section className="col-span-2 bg-white p-2 md:p-5 rounded-xl border">
+            <main className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-4 bg-gray-100 px-4 pt-5 pb-8 sm:px-6 lg:grid-cols-3 lg:gap-8 lg:px-10">
+                <section className="bg-white p-2 sm:p-4 lg:col-span-2 lg:p-5 rounded-xl border">
                     <OrderInfo order={order} />
 
                     {order.products.map((product: any,i: any) => (
@@ -30,7 +30,7 @@ const OrderPage = ({ order: orderData }: any) => {
 
                     <Total order={order} />
                 </section>
-                <section className="md:col-span-1 h-fit bg-white p-2 md:p-5 rounded-xl border">
+                <section className="h-fit bg-white p-2 sm:p-4 lg:col-span-1 lg:p-5 rounded-xl border">
                     <UserInfo order={orderData} />
                     {order.isPaid == false && (<Payment order={order} setOrder={setOrder} setLoading={setLoading} profile={false} />)}
                 </section>

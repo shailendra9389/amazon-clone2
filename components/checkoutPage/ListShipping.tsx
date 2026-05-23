@@ -71,8 +71,8 @@ const ListShipping = ({
                         ) : (
                             ""
                         )}
-                        <div className="grid grid-cols-2 justify-center">
-                            <div className="mb-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-center">
+                            <div className="mb-0">
                                 <img
                                     src={user?.image || "https://picsum.photos/60/60?random=99"}
                                     alt={address._id}
@@ -81,7 +81,7 @@ const ListShipping = ({
                                     className="rounded-full"
                                 />
                             </div>
-                            <div className="flex flex-col md:justify-center">
+                            <div className="flex flex-col sm:justify-center">
                                 <span className="flex items-center">
                                     <UserIcon className="w-4 h-4 mr-1" />
                                     {firstName.toUpperCase()}{" "}
@@ -109,7 +109,7 @@ const ListShipping = ({
                             <span>
                                 {city},{state},{country}
                             </span>
-                            <div className="flex justify-between">
+                            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                                 <span>{zipCode}</span>
                                 <span
                                     className={`flex items-center text-amazon-blue_light font-semibold ${
@@ -127,7 +127,7 @@ const ListShipping = ({
             <div className="flex justify-center">
                 <button
                     onClick={() => setVisible((prev: any) => !prev)}
-                    className={`flex justify-center w-52 my-4  py-4 rounded-xl hover:text-amazon-blue_dark font-bold bg-gradient-to-r hover:from-amazon-orange hover:to-yellow-300 hover:text-amazon-blue_dark  text-slate-100 from-amazon-blue_light to-slate-500 transition duration-300 hover:scale-95 `}
+                    className={`flex w-full max-w-sm justify-center my-4 py-4 rounded-xl hover:text-amazon-blue_dark font-bold bg-gradient-to-r hover:from-amazon-orange hover:to-yellow-300 hover:text-amazon-blue_dark text-slate-100 from-amazon-blue_light to-slate-500 transition duration-300 hover:scale-95 `}
                 >
                     {visible ? (
                         <span>

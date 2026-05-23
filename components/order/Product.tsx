@@ -3,8 +3,8 @@ import Link from "next/link";
 
 const Product = ({ product }: any) => {
     return (
-        <div className="mt-2 grid grid-cols-3  max-md:grid-rows-1 md:grid-cols-6  border-b p-2 pb-4  ">
-            <div className="flex flex-col-reverse md:flex-row md:items-center">
+        <div className="mt-2 grid grid-cols-1 gap-3 border-b p-2 pb-4 sm:grid-cols-6 sm:gap-4">
+            <div className="flex items-center sm:col-span-2">
                 <Image
                     src={product.image}
                     width={100}
@@ -13,8 +13,8 @@ const Product = ({ product }: any) => {
                     alt={product.name}
                 />
             </div>
-            <div className="col-span-4  md:col-span-5 ml-4 md:ml-0">
-                <Link href="" target="_blank" className="text-sm font-semibold">
+            <div className="min-w-0 sm:col-span-4">
+                <Link href="" target="_blank" className="text-sm font-semibold break-words">
                     {product.name}
                 </Link>
                 <div className="my-2 w-fit  flex items-center space-x-3 px-3 py-2 bg-slate-100 rounded-full">
@@ -37,7 +37,7 @@ const Product = ({ product }: any) => {
                         {product.qty}
                     </span>
                 </div>
-                <div className="flex justify-end md:flex-row">
+                <div className="flex justify-start sm:justify-end md:flex-row">
                     <span className="font-bold ">
                         {(product.price * product.qty).toFixed(2)} $
                     </span>

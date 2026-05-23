@@ -7,15 +7,15 @@ const Sidebar = ({ data }: any) => {
         <div>
             <div className="flex flex-col items-center ">
                 <Image
-                    src={data.image}
+                    src={data.image || "/assets/images/user-image-default.jpg"}
                     alt={data.name}
                     width={100}
                     height={100}
                     className="rounded-full outline outline-2 outline-offset-[3px] outline-slate-300"
                 />
                 <div className="mt-2 flex flex-col items-center">
-                    <span className="font-bold text-xl">{data.name}</span>
-                    <span className="text-sm text-slate-600">{data.email}</span>
+                    <span className="font-bold text-xl text-center break-words">{data.name}</span>
+                    <span className="text-sm text-slate-600 text-center break-all">{data.email}</span>
                 </div>
             </div>
             <ul className="mt-4">

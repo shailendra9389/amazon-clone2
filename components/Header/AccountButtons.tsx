@@ -19,10 +19,20 @@ const AccountButtons = () => {
     return (
         <div className="flex items-center max-md:ml-auto md:space-x-6 space-x-2">
             {/* account Icon in Mobile */}
-            <div className=" md:hidden">
-                <Link className="flex items-center" href="/auth/signin">
-                    <p className="text-sm">Sign in</p>
-                    <ChevronRightIcon className="h-3 " />
+            <div className="md:hidden flex items-center space-x-3">
+                <button
+                    className="flex items-center"
+                    onClick={() => router.push("/profile/orders")}
+                >
+                    <p className="text-sm">Orders</p>
+                    <ChevronRightIcon className="h-3" />
+                </button>
+                <Link
+                    className="flex items-center"
+                    href={session ? "/profile" : "/auth/signin"}
+                >
+                    <p className="text-sm">{session ? "Account" : "Sign in"}</p>
+                    <ChevronRightIcon className="h-3" />
                     <UserIcon className="h-6" />
                 </Link>
             </div>

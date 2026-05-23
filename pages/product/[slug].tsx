@@ -1,6 +1,5 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header/Header";
-import MenuSideBar from "@/components/Header/MenuSidebar";
 import ProductPage from "@/components/ProductPage/ProductPage";
 
 const mockProducts = [
@@ -425,7 +424,6 @@ const SingleProduct = ({ product }: any) => {
                 <ProductPage product={product} />
             </main>
             <Footer />
-            <MenuSideBar />
         </>
     );
 };

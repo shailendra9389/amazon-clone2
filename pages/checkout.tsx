@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 
 import Header from "@/components/Header/Header";
-import MenuSideBar from "@/components/Header/MenuSidebar";
 import ShippingPage from "@/components/checkoutPage/ShippingPage";
 import Product from "@/components/checkoutPage/product/Product";
 import Payment from "@/components/checkoutPage/payment/Payment";
@@ -38,7 +37,7 @@ const Checkout = () => {
     const [addresses, setAddresses] = useState(mockUser.address);
     const [paymentMethod, setPaymentMethod] = useState("paypal");
     const [totalAfterDiscount, setTotalAfterDiscount] = useState("");
-    const [selectedAddress, setSelectedAddress] = useState(mockUser.address[0]);
+    const [selectedAddress, setSelectedAddress] = useState<any>(mockUser.address[0] ?? null);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -52,7 +51,7 @@ const Checkout = () => {
         if (check) {
             setSelectedAddress(check);
         } else {
-            setSelectedAddress("");
+            setSelectedAddress(null);
         }
     }, [addresses]);
 
@@ -60,8 +59,8 @@ const Checkout = () => {
         <>
             {loading && <DotLoaderSpinner loading={loading} />}
             <Header />
-            <main className="grid grid-cols-3 md:px-10 mb-10 py-4 gap-8 ">
-                <section className="col-span-2">
+            <main className="mx-auto mb-10 grid max-w-7xl grid-cols-1 gap-8 px-4 py-4 sm:px-6 lg:grid-cols-3 lg:px-10">
+                <section className="lg:col-span-2">
                     <ShippingPage
                         user={mockUser}
                         addresses={addresses}
@@ -71,7 +70,7 @@ const Checkout = () => {
                     <Product cart={cart} />
                 </section>
 
-                <section className="col-span-1">
+                <section className="lg:col-span-1">
                     <Payment
                         paymentMethod={paymentMethod}
                         setPaymentMethod={setPaymentMethod}
@@ -87,7 +86,6 @@ const Checkout = () => {
                     />
                 </section>
             </main>
-            <MenuSideBar />
         </>
     );
 };

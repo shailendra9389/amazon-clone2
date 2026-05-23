@@ -1,5 +1,4 @@
 import Header from "@/components/Header/Header";
-import MenuSideBar from "@/components/Header/MenuSidebar";
 import CartPage from "@/components/CartPage/CartPage";
 import Empty from "@/components/CartPage/Empty";
 import { useAppSelector } from "@/redux/hooks";
@@ -19,7 +18,6 @@ const Cart = () => {
                     <Empty />
                 )}
             </main>
-            <MenuSideBar />
         </>
     );
 };

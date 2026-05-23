@@ -9,7 +9,7 @@ const UserInfo = ({ order }: any) => {
 
             <div className="flex items-center space-x-3">
                 <Image
-                    src={order.user.image}
+                    src={order.user?.image || "/assets/images/user-image-default.jpg"}
                     alt={order.user.name}
                     width={65}
                     height={65}
@@ -17,7 +17,7 @@ const UserInfo = ({ order }: any) => {
                 />
                 <div className="flex flex-col text-slate-800">
                     <span className="font-semibold">{order.user.name}</span>
-                    <span>{order.user.email}</span>
+                    <span className="break-all">{order.user.email}</span>
                 </div>
             </div>
             <div className="mt-2 flex flex-col text-slate-800">
@@ -25,8 +25,7 @@ const UserInfo = ({ order }: any) => {
                     Shipping Address
                 </h4>
                 <span>
-                    {order.shippingAddress.firstName}
-                    {order.shippingAddress.lastName}
+                    {order.shippingAddress.firstName} {order.shippingAddress.lastName}
                 </span>
                 <span>
                     {order.shippingAddress.city}/{order.shippingAddress.state}/

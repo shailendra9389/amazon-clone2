@@ -6,14 +6,14 @@ const Layout = ({ user, tab, title, children }: any) => {
     return (
         <>
             <Header title={title} />
-            <main className="max-w-screen-2xl mx-auto bg-gray-100 grid grid-cols-4 md:px-14 pt-5 pb-8 gap-8">
-                <section className="col-span-1 bg-white p-2 md:p-5 rounded-xl border">
+            <main className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-4 bg-gray-100 px-4 pt-5 pb-8 sm:px-6 lg:grid-cols-4 lg:gap-8 lg:px-14">
+                <section className="bg-white p-2 sm:p-4 lg:col-span-1 lg:p-5 rounded-xl border">
                     <Sidebar data={{
                         ...user,
                         tab
                     }} />
                 </section>
-                <section className="col-span-3 bg-white p-2 md:p-5 rounded-xl border">
+                <section className="bg-white p-2 sm:p-4 lg:col-span-3 lg:p-5 rounded-xl border">
                     {children}
                 </section>
             </main>

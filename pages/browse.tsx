@@ -427,22 +427,32 @@ const mockProducts = [
 
 const Browse = () => {
     const router = useRouter();
-    const [scrollY, setScrollY] = useState(0);
-    const [height, setHeight] = useState(0);
-    const headerRef = useRef(null);
-    const el = useRef(null);
-    const [searchQuery, setSearchQuery] = useState(router.query?.search || "");
+    const [searchQuery, setSearchQuery] = useState<string>(
+        typeof router.query?.search === "string" ? router.query.search : ""
+    );
+    const [category, setCategory] = useState<string>(
+        typeof router.query?.category === "string" ? router.query.category : ""
+    );
 
     const searchHandler = (query: string) => {
         setSearchQuery(query);
-        if (query) {
-            router.push(`/browse?search=${query}`, undefined, { shallow: true });
-        } else {
-            router.push(`/browse`, undefined, { shallow: true });
-        }
+        const nextQuery: any = {};
+        if (query) nextQuery.search = query;
+        if (category) nextQuery.category = category;
+        router.push({ pathname: "/browse", query: nextQuery }, undefined, { shallow: true });
+    };
+
+    const categoryHandler = (slug: string) => {
+        const nextCategory = slug === category ? "" : slug;
+        setCategory(nextCategory);
+        const nextQuery: any = {};
+        if (searchQuery) nextQuery.search = searchQuery;
+        if (nextCategory) nextQuery.category = nextCategory;
+        router.push({ pathname: "/browse", query: nextQuery }, undefined, { shallow: true });
     };
 
     const filteredProducts = mockProducts.filter((product: any) => {
+        if (category && product.category?.slug !== category) return false;
         if (!searchQuery) return true;
         
         const query = searchQuery.toLowerCase();
@@ -461,25 +471,18 @@ const Browse = () => {
     }, [router.query.search]);
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrollY(window.scrollY);
-        };
-        handleScroll();
-        window.addEventListener("scroll", handleScroll);
-        setHeight(
-            (headerRef.current?.offsetHeight || 0) + (el.current?.offsetHeight || 0) + 50
-        );
-
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-        };
-    }, []);
+        if (router.query.category) {
+            setCategory(router.query.category as string);
+        } else {
+            setCategory("");
+        }
+    }, [router.query.category]);
 
     return (
         <>
             <Header title={"Browse Products"} searchHandler={searchHandler} />
             <div className="max-w-screen-2xl mx-auto bg-slate-100 p-1 md:p-6 gap-2">
-                <div ref={headerRef}>
+                <div>
                     <div className="flex items-center text-sm">
                         <span className="text-slate-700">Home</span>
                         <ChevronRightIcon className="w-4 h-4 mx-1 fill-slate-600 " />
@@ -490,26 +493,42 @@ const Browse = () => {
                                 <span className="text-slate-700 font-semibold">Search: {searchQuery}</span>
                             </>
                         )}
+                        {category && (
+                            <>
+                                <ChevronRightIcon className="w-4 h-4 mx-1 fill-slate-600 " />
+                                <span className="text-slate-700 font-semibold">Category: {category}</span>
+                            </>
+                        )}
                     </div>
 
                     <div
-                        ref={el}
                         className="mt-2 flex flex-wrap gap-3 flex-wrap"
                     >
+                        <button
+                            className={`flex items-center justify-center w-40 md:w-56 h-10 border bg-white rounded ${
+                                !category ? "border-amazon-blue_light" : ""
+                            }`}
+                            onClick={() => categoryHandler("")}
+                        >
+                            All
+                        </button>
                         {mockCategories.map((c: any) => (
-                            <span
-                                className={`flex items-center justify-center w-40 md:w-56 h-10 border bg-white rounded`}
+                            <button
+                                type="button"
+                                className={`flex items-center justify-center w-40 md:w-56 h-10 border bg-white rounded ${
+                                    category === c.slug ? "border-amazon-blue_light" : ""
+                                }`}
                                 key={c._id}
+                                onClick={() => categoryHandler(c.slug)}
                             >
                                 {c.name}
-                            </span>
+                            </button>
                         ))}
                     </div>
                 </div>
                 {filteredProducts.length > 0 ? (
                     <div
-                        className="mt-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 bg-slate-100 place-items-center gap-2"
-                        style={{ marginTop: `${height}px` }}
+                        className="mt-2 grid grid-cols-2 gap-3 bg-slate-100 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
                     >
                         {filteredProducts.map((p: any) => (
                             <ProductCard product={p} key={p._id} />
@@ -518,7 +537,6 @@ const Browse = () => {
                 ) : (
                     <div 
                         className="mt-8 flex items-center justify-center w-full"
-                        style={{ marginTop: `${height}px` }}
                     >
                         <div className="bg-white p-8 rounded-lg shadow-md text-center">
                             <h2 className="text-xl font-bold text-slate-700 mb-2">No products found</h2>

@@ -13,7 +13,7 @@ const ProductSwiper = ({ images }: any) => {
 
     return (
         <div
-            className="relative w-52"
+            className="relative w-full"
             onMouseEnter={() => {
                 swiperRef.current?.swiper?.autoplay.start();
             }}
@@ -31,10 +31,10 @@ const ProductSwiper = ({ images }: any) => {
             >
                 {images.map((img: any, i: number) => (
                     <SwiperSlide key={i}>
-                        <div className="z-10 rounded flex items-center justify-center bg-white w-[220px] h-[300px]">
+                        <div className="z-10 flex h-[240px] w-full items-center justify-center rounded bg-white sm:h-[300px]">
                             <img
                                 src={img?.url || "https://picsum.photos/400/400?random=99"}
-                                className="rounded w-auto h-auto object-cover"
+                                className="h-full w-full rounded object-contain"
                                 alt="imgswiper"
                             />
                         </div>

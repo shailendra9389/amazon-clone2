@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer";
-import MenuSideBar from "@/components/Header/MenuSidebar";
 import { CheckBadgeIcon, TruckIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -145,7 +144,6 @@ const OrderConfirmation = () => {
                 </div>
             </main>
             <Footer />
-            <MenuSideBar />
         </>
     );
 };
