@@ -14,10 +14,13 @@ const Products = ({ products }: any) => {
 export default Products;
 
 export const getServerSideProps = async (ctx: any) => {
-    const products = await db.prisma.product.findMany({
-        include: { category: true },
-        orderBy: { updatedAt: "desc" },
-    });
+    let products: any[] = [];
+    if (db.prisma) {
+        products = await db.prisma.product.findMany({
+            include: { category: true },
+            orderBy: { updatedAt: "desc" },
+        });
+    }
 
     return {
         props: {

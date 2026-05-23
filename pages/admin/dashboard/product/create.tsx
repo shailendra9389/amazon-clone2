@@ -108,13 +108,17 @@ const Create = ({ parents, categories }: any) => {
 export default Create;
 
 export async function getServerSideProps(ctx: any) {
-    const results = await db.prisma.product.findMany({
-        select: { id: true, name: true, subProducts: true },
-        orderBy: { updatedAt: "desc" },
-    });
-    const categories = await db.prisma.category.findMany({
-        orderBy: { updatedAt: "desc" },
-    });
+    let results: any[] = [];
+    let categories: any[] = [];
+    if (db.prisma) {
+        results = await db.prisma.product.findMany({
+            select: { id: true, name: true, subProducts: true },
+            orderBy: { updatedAt: "desc" },
+        });
+        categories = await db.prisma.category.findMany({
+            orderBy: { updatedAt: "desc" },
+        });
+    }
 
     return {
         props: {

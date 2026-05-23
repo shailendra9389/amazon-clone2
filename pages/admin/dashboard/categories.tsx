@@ -28,9 +28,12 @@ export default Categories;
 
 
 export async function getServerSideProps(context: any) {
-    const categories = await db.prisma.category.findMany({
-        orderBy: { updatedAt: "desc" },
-    });
+    let categories: Category[] = [];
+    if (db.prisma) {
+        categories = await db.prisma.category.findMany({
+            orderBy: { updatedAt: "desc" },
+        });
+    }
     return {
         props: {
             categories: JSON.parse(JSON.stringify(categories)),
